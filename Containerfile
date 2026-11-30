@@ -43,6 +43,7 @@ RUN ARCH=$(uname -m); \
         dbus-1-tools \
         device-mapper \
         distrobox \
+        docker \
         dosfstools \
         dracut \
         e2fsprogs \
