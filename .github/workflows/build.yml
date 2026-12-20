@@ -20,6 +20,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 120  # Job级别的时间限制
     permissions:
       contents: write
       packages: write
