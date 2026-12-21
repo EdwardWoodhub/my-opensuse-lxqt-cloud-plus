@@ -144,35 +144,3 @@ jobs:
 
       
 
-      - name: Log in to Aliyun ACR
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ secrets.ALIYUN_ACR_REGISTRY }}
-          username: ${{ secrets.ALIYUN_ACR_USERNAME }}
-          password: ${{ secrets.ALIYUN_ACR_PASSWORD }}
-
-      - name: Push Image to Aliyun ACR
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
-        env:
-          FULL_IMAGE_NAME: ${{ env.FULL_IMAGE_NAME }}
-          OCI_IMAGE_NAME: ${{ env.OCI_IMAGE_NAME }}
-          RELEASE_TAG: ${{ env.RELEASE_TAG }}
-          ACR_REGISTRY: ${{ secrets.ALIYUN_ACR_REGISTRY }}
-          ACR_NAMESPACE: ${{ secrets.ALIYUN_ACR_NAMESPACE }}
-        run: |
-          set -e
-          if [ -z "$ACR_REGISTRY" ] || [ -z "$ACR_NAMESPACE" ]; then
-            echo "Error: ALIYUN_ACR_REGISTRY or ALIYUN_ACR_NAMESPACE secret is not set!"
-            exit 1
-          fi
-          GHCR_TAG_IMAGE="${FULL_IMAGE_NAME}:${RELEASE_TAG}"
-          ALIYUN_TAG_IMAGE="${ACR_REGISTRY}/${ACR_NAMESPACE}/${OCI_IMAGE_NAME}:${RELEASE_TAG}"
-          ALIYUN_LATEST_IMAGE="${ACR_REGISTRY}/${ACR_NAMESPACE}/${OCI_IMAGE_NAME}:latest"
-          if ! docker image inspect "$GHCR_TAG_IMAGE" >/dev/null 2>&1; then
-            docker pull "$GHCR_TAG_IMAGE"
-          fi
-          docker tag "$GHCR_TAG_IMAGE" "$ALIYUN_TAG_IMAGE"
-          docker tag "$GHCR_TAG_IMAGE" "$ALIYUN_LATEST_IMAGE"
-          docker push "$ALIYUN_TAG_IMAGE"
-          docker push "$ALIYUN_LATEST_IMAGE"
