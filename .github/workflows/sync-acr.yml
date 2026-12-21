@@ -1,0 +1,19 @@
+name: Sync GHCR to Aliyun ACR
+
+on:
+  workflow_run:
+    workflows: ["Build LXQt CloudOS Based On openSUSE and Publish ISO"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "指定同步的标签（留空则默认同步 latest）"
+        required: false
+        default: "latest"
+
+jobs:
+  sync-to-acr:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    uses: EdwardWoodhub/.github/.github/workflows/sync-ghcr-to-acr.yml@main
+    secrets: inherit
